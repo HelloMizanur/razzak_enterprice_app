@@ -1,0 +1,34 @@
+# Flutter/Dart build and tool outputs
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+
+# Android specific outputs and user settings
+.gradle/
+local.properties
+*.apk
+*.ap_
+*.dex
+*.class
+
+# Firebase configuration hidden (CRITICAL FOR SECURITY)
+# আপনার সিক্রেট ফায়ারবেস ফাইলগুলো গিটহাবে আপলোড হওয়া থেকে আটকাবে
+android/app/google-services.json
+lib/firebase_options.dart
+
+# IDEs and Editors settings
+.idea/
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
+
+# OS generated files
+.DS_Store
+Thumbs.db

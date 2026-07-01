@@ -1,0 +1,65 @@
+// android/app/build.gradle
+plugins {
+    id "com.android.application"
+    id "kotlin-android"
+    // Flutter plugin MUST come after android & kotlin
+    id "dev.flutter.flutter-gradle-plugin"
+    // Firebase - must be last
+    id "com.google.gms.google-services"
+}
+
+android {
+    namespace "com.razzaq.enterprise"
+
+    // Latest Android SDK (June 2026)
+    compileSdk 35
+    ndkVersion = "28.2.13676358"
+
+    compileOptions {
+        // Required for Firebase & modern Java APIs
+        coreLibraryDesugaringEnabled true
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = '17'
+    }
+
+    defaultConfig {
+        applicationId "com.razzaq.enterprise"
+        // Firebase requires minSdk 23 as of 2024+
+        minSdkVersion flutter.minSdkVersion
+        targetSdk 35
+        versionCode 1
+        versionName "1.0.0"
+        multiDexEnabled true
+    }
+
+    buildTypes {
+        debug {
+            signingConfig signingConfigs.debug
+        }
+        release {
+            signingConfig signingConfigs.debug
+            minifyEnabled false
+            shrinkResources false
+        }
+    }
+}
+
+flutter {
+    source '../..'
+}
+
+dependencies {
+    // Core library desugaring — needed for Java 8+ APIs on older Android
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'
+
+    // Firebase BOM — manages all Firebase library versions together
+    //    implementation platform('com.google.firebase:firebase-bom:34.0.0')
+   //    implementation 'com.google.firebase:firebase-analytics-ktx'
+
+    // MultiDex support
+    implementation 'androidx.multidex:multidex:2.0.1'
+}

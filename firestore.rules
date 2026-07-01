@@ -1,0 +1,62 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAuth()    { return request.auth != null; }
+    function uid()       { return request.auth.uid; }
+    function userRole()  {
+      return get(/databases/$(database)/documents/users/$(uid())).data.role;
+    }
+    function isOwner()   { return isAuth() && userRole() == 'owner'; }
+    function isMgr()     { return isAuth() && userRole() == 'manager'; }
+    function isStaff()   { return isOwner() || isMgr(); }
+
+    // ── Users ──────────────────────────────────────────────────
+    match /users/{userId} {
+      allow read:   if isAuth() && (uid() == userId || isOwner());
+      allow create: if isOwner();
+      allow update: if isOwner();
+      allow delete: if isOwner();
+    }
+
+    // ── Products ───────────────────────────────────────────────
+    match /products/{id} {
+      allow read:   if isStaff();
+      allow create: if isStaff();
+      allow update: if isStaff();
+      allow delete: if isOwner();
+    }
+
+    // ── Purchases ──────────────────────────────────────────────
+    match /purchases/{id} {
+      allow read:   if isStaff();
+      allow create: if isStaff();
+      allow update: if isStaff();   // Manager sets isPendingEdit/Delete flags
+      allow delete: if isOwner();
+    }
+
+    // ── Sales ──────────────────────────────────────────────────
+    match /sales/{id} {
+      allow read:   if isStaff();
+      allow create: if isStaff();
+      allow update: if isStaff();
+      allow delete: if isOwner();
+    }
+
+    // ── Due Collections ────────────────────────────────────────
+    match /due_collections/{id} {
+      allow read:   if isStaff();
+      allow create: if isStaff();
+      allow update: if isOwner();   // Only owner can approve
+      allow delete: if isOwner();
+    }
+
+    // ── Logs ───────────────────────────────────────────────────
+    match /logs/{id} {
+      allow read:   if isOwner();
+      allow create: if isStaff();
+      allow update: if false;
+      allow delete: if false;
+    }
+  }
+}
